@@ -1,0 +1,20 @@
+# Render Blueprint: free web service, HTTPS provided by Render.
+# Deploy: Render dashboard -> New -> Blueprint -> connect the repo
+# containing these files, or New -> Web Service with:
+#   Build command:  true        (nothing to install, stdlib only)
+#   Start command:  python3 server.py
+# Server binds 0.0.0.0:$PORT (Render sets PORT automatically).
+# Free plan sleeps after ~15 min idle; first request wakes it (~1 min).
+services:
+  - type: web
+    name: hey-neo-cloud
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: python3 server.py
+    healthCheckPath: /health
+    envVars:
+      # Set the real value in the Render dashboard only.
+      # sync: false means Render prompts for it and never reads it from git.
+      - key: HEYNEO_CLOUD_TOKEN
+        sync: false
