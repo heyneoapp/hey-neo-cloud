@@ -40,6 +40,29 @@ Python 3 standard library only. No third parties, nothing to install.
 - Constant-time compare, 4 KB body limit, 60 requests/minute/IP limit.
 - Logs do not record command text.
 
+## Deploy on Vercel (free Hobby)
+
+Serverless version: `api/index.py` (Python function, class `handler`),
+`vercel.json` rewrites `/health` and `/command` to it. No build step,
+nothing to install (stdlib only). Steps:
+
+1. Import this repo/folder as a Vercel project (Hobby plan, free).
+   Framework preset: Other. No build/output settings needed.
+2. Project -> Settings -> Environment Variables: add
+   `HEYNEO_CLOUD_TOKEN` = a long random secret (Production).
+   Never put the real value in git or chat.
+3. Deploy. Vercel gives an `https://<project>.vercel.app` address.
+   Test: `curl https://<project>.vercel.app/health`, then POST
+   `/command` with the Bearer token as above.
+4. Phone must use the `https://` address.
+
+Notes: serverless instances are ephemeral — the in-memory rate limit
+resets on cold start (best-effort brake only). First request after
+idle may be slower (cold start), but there is no 15-minute sleep like
+Render free. `api/intents.py` is a byte-for-byte copy of `intents.py`
+so the function bundle is self-contained; `python3 test_vercel.py`
+checks the copies match and simulates the handler locally.
+
 ## Deploy on Render (free)
 
 Prepared for Render free web service: `render.yaml` is in this folder,
@@ -70,6 +93,10 @@ while it wakes. Set `HEYNEO_CLOUD_TOKEN` in the Render dashboard only
 
 - `intents.py` — text -> intent/action JSON (the brain)
 - `server.py` — HTTP server, token auth, `/health`, `/command`
-- `test_cloud.py` — 23 checks, run before any change ships
+- `api/index.py` — Vercel serverless handler (same endpoints/auth)
+- `api/intents.py` — bundled copy of `intents.py` (keep identical)
+- `vercel.json` — Vercel rewrites `/health`, `/command` -> function
+- `test_cloud.py` — local server checks, run before any change ships
+- `test_vercel.py` — Vercel handler simulation checks
 - `render.yaml` — Render free deploy blueprint
 - `.env.example` — variable names only, no real secrets

@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","headers":[{"headers":[{"key":"Cache-Control","value":"no-store"}],"source":"/(health|command)"}],"rewrites":[{"destination":"/api/index.py?route=health","source":"/health"},{"destination":"/api/index.py?route=command","source":"/command"}]}
